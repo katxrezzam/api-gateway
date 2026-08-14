@@ -19,10 +19,46 @@
     <description>
         Spring Cloud Gateway: punto de entrada unico, enruta a los microservicios de dominio via
         Eureka (lb://). Variante WebFlux (spring-cloud-gateway se partio en WebFlux/WebMVC desde
-        hace unas versiones, D2 exige la reactiva).
+        hace unas versiones, D2 exige la reactiva). Valida el JWT emitido por auth-service en un
+        GlobalFilter (Fase III).
     </description>
 
+    <properties>
+        <!-- JJWT no viene manejado por el BOM de Spring Boot, se fija version aca (misma que
+             auth-service, que es quien firma los tokens que este modulo valida). -->
+        <jjwt.version>0.12.6</jjwt.version>
+    </properties>
+
     <dependencies>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-config</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.retry</groupId>
+            <artifactId>spring-retry</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aspectj</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+            <version>${jjwt.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+            <version>${jjwt.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+            <version>${jjwt.version}</version>
+            <scope>runtime</scope>
+        </dependency>
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-gateway-server-webflux</artifactId>

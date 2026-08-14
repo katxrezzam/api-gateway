@@ -4,11 +4,29 @@ server:
 spring:
   application:
     name: api-gateway
+  # sin URL en el import: la URL real va en spring.cloud.config.uri (propiedad normal, si se
+  # sobreescribe por variable de entorno en Docker). api-gateway se suma a config-server recien
+  # ahora (Fase III): necesita auth.jwt.secret desde una unica fuente de verdad compartida con
+  # auth-service, no duplicado a mano en dos repos que se pueden desincronizar.
+  config:
+    import: "configserver:"
   cloud:
+    config:
+      uri: http://localhost:8888
+      retry:
+        enabled: true
+        max-attempts: 6
+        initial-interval: 1000
+        max-interval: 2000
+        multiplier: 1.5
     gateway:
       server:
         webflux:
           routes:
+            - id: auth-service
+              uri: lb://auth-service
+              predicates:
+                - Path=/auth/**
             - id: customer-service
               uri: lb://customer-service
               predicates:
