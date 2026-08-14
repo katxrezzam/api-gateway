@@ -25,6 +25,10 @@ spring:
               uri: lb://card-service
               predicates:
                 - Path=/cards/**
+            - id: report-service
+              uri: lb://report-service
+              predicates:
+                - Path=/reports/**
 
 eureka:
   client:
