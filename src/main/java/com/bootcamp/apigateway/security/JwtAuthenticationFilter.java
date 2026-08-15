@@ -40,15 +40,17 @@ import reactor.core.publisher.Mono;
  * <p>{@code /customers/**} tambien queda publico junto con {@code /auth/**}: es el alta/consulta
  * de clientes (onboarding), y hay que poder crear un cliente ANTES de poder registrarle
  * credenciales - si quedara detras del JWT no habria forma de arrancar el flujo (descubierto en
- * la validacion end-to-end de Fase III, ver PLAN-DE-ACCION.md). El resto de los servicios de
- * producto (cuentas, tarjetas, creditos, reportes) sigue exigiendo JWT sin excepcion.
+ * la validacion end-to-end de Fase III, ver PLAN-DE-ACCION.md). {@code /wallets/**} tambien
+ * queda publico: un monedero Yanki no exige ser cliente del banco (D8), asi que su dueño no
+ * necesariamente tiene (ni puede tener) credenciales en auth-service. El resto de los servicios
+ * de producto (cuentas, tarjetas, creditos, reportes) sigue exigiendo JWT sin excepcion.
  */
 @Component
 public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
 
     private static final Logger log = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
     private static final List<String> PUBLIC_EXACT_PATHS = List.of("/auth/register", "/auth/login");
-    private static final List<String> PUBLIC_PATH_PREFIXES = List.of("/customers");
+    private static final List<String> PUBLIC_PATH_PREFIXES = List.of("/customers", "/wallets");
 
     private final SecretKey key;
 

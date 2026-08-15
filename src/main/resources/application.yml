@@ -47,6 +47,10 @@ spring:
               uri: lb://report-service
               predicates:
                 - Path=/reports/**
+            - id: yanki-service
+              uri: lb://yanki-service
+              predicates:
+                - Path=/wallets/**
 
 eureka:
   client:

@@ -78,6 +78,20 @@ class JwtAuthenticationFilterTest {
     }
 
     @Test
+    void filter_rutaPublicaDeWallets_pasaSinToken() {
+        // D8, Fase III: un monedero Yanki no exige ser cliente del banco, su dueño no tiene
+        // necesariamente credenciales en auth-service - /wallets queda publico, igual que
+        // /customers y /auth.
+        ServerWebExchange exchange = MockServerWebExchange.from(
+                MockServerHttpRequest.post("/wallets"));
+        when(chain.filter(any())).thenReturn(Mono.empty());
+
+        StepVerifier.create(filter.filter(exchange, chain)).verifyComplete();
+
+        verify(chain).filter(exchange);
+    }
+
+    @Test
     void filter_sinHeaderAuthorization_retorna401YNoLlamaAlChain() {
         ServerWebExchange exchange = MockServerWebExchange.from(
                 MockServerHttpRequest.get("/accounts"));
